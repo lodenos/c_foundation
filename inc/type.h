@@ -1,19 +1,17 @@
 #ifndef TYPE_H
 #define TYPE_H
 
-#include <stdint.h>
+typedef __UINT8_TYPE__ u8_t;
+typedef __UINT16_TYPE__ u16_t;
+typedef __UINT32_TYPE__ u32_t;
+typedef __UINT64_TYPE__ u64_t;
 
-typedef uint8_t  u8_t;
-typedef uint16_t u16_t;
-typedef uint32_t u32_t;
-typedef uint64_t u64_t;
+typedef __INT8_TYPE__ i8_t;
+typedef __INT16_TYPE__ i16_t;
+typedef __INT32_TYPE__ i32_t;
+typedef __INT64_TYPE__ i64_t;
 
-typedef int8_t  i8_t;
-typedef int16_t i16_t;
-typedef int32_t i32_t;
-typedef int64_t i64_t;
-
-typedef float   f32_t;
-typedef double  f64_t;
+typedef float f32_t;
+typedef double f64_t;
 
 #endif
