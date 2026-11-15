@@ -793,6 +793,9 @@ struct f64_v4_s {
   };
 };
 
+// INFO: -> addition
+
+[[maybe_unused]]
 static inline f32_v2_t f32_v2_add(f32_v2_t a, f32_v2_t b) {
   return (f32_v2_t){
     .x = a.x + b.x,
@@ -800,6 +803,7 @@ static inline f32_v2_t f32_v2_add(f32_v2_t a, f32_v2_t b) {
   };
 }
 
+[[maybe_unused]]
 static inline f32_v2_t f32_v2_add_s(f32_v2_t a, f32_t s) {
   return (f32_v2_t){
     .x = a.x + s,
@@ -807,268 +811,7 @@ static inline f32_v2_t f32_v2_add_s(f32_v2_t a, f32_t s) {
   };
 }
 
-static inline void
-f32_v2_cartesian(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
-  u32_v2_t itr;
-  f32_v2_t point;
-  const f32_v2_t interval = (f32_v2_t){
-    .x = (bounds.bx - bounds.ax) / (f32_t)(shape.width - 1),
-    .y = (bounds.by - bounds.ay) / (f32_t)(shape.height - 1),
-  };
-
-  point.y = bounds.ay;
-  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
-    point.x = bounds.ax;
-    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
-      *domain++ = point;
-      point.x += interval.x;
-    }
-    point.y += interval.y;
-  }
-}
-
-static inline void
-f32_v2_cartesian_s(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
-  u32_v2_t itr;
-  f32_t point_y;
-  const f32_v2_t interval = (f32_v2_t){
-    .x = (bounds.bx - bounds.ax) / (f32_t)(shape.width - 1),
-    .y = (bounds.by - bounds.ay) / (f32_t)(shape.height - 1),
-  };
-
-  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
-    point_y = bounds.ay + interval.y * itr.y;
-    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
-      *domain++ = (f32_v2_t){
-        .x = bounds.ax + interval.x * itr.x,
-        .y = point_y,
-      };
-    }
-  }
-}
-
-static inline f32_t f32_v2_dist(f32_v2_t a, f32_v2_t b) {
-  const f32_v2_t v = (f32_v2_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-  };
-
-  return __builtin_sqrtf(v.x * v.x + v.y * v.y);
-}
-
-static inline f32_t f32_v2_dist_2(f32_v2_t a, f32_v2_t b) {
-  const f32_v2_t v = (f32_v2_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-  };
-
-  return v.x * v.x + v.y * v.y;
-}
-
-static inline f32_t f32_v2_mag(f32_v2_t v) {
-  return __builtin_sqrtf(v.x * v.x + v.y * v.y);
-}
-
-static inline f32_t f32_v2_mag_2(f32_v2_t v) {
-  return v.x * v.x + v.y * v.y;
-}
-
-static inline f32_v2_t f32_v2_max(f32_v2_t a, f32_v2_t b) {
-  return (f32_v2_t){
-    .x = (a.x > b.x) ? a.x : b.x,
-    .y = (a.y > b.y) ? a.y : b.y,
-  };
-}
-
-static inline f32_v2_t f32_v2_min(f32_v2_t a, f32_v2_t b) {
-  return (f32_v2_t){
-    .x = (a.x < b.x) ? a.x : b.x,
-    .y = (a.y < b.y) ? a.y : b.y,
-  };
-}
-
-static inline f32_v2_t f32_v2_mul(f32_v2_t a, f32_v2_t b) {
-  return (f32_v2_t){
-    .x = a.x * b.x,
-    .y = a.y * b.y,
-  };
-}
-
-static inline f32_v2_t f32_v2_mul_s(f32_v2_t a, f32_t s) {
-  return (f32_v2_t){
-    .x = a.x * s,
-    .y = a.y * s,
-  };
-}
-
-static inline f32_v2_t f32_v2_neg(f32_v2_t v) {
-  return (f32_v2_t){
-    .x = -v.x,
-    .y = -v.y,
-  };
-}
-
-static inline f32_v2_t f32_v2_norm(f32_v2_t v) {
-  const f32_t mag = __builtin_sqrt(v.x * v.x + v.y * v.y);
-
-  return (f32_v2_t){
-    .x = v.x / mag,
-    .y = v.y / mag,
-  };
-}
-
-static inline f32_v2_t f32_v2_sub(f32_v2_t a, f32_v2_t b) {
-  return (f32_v2_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-  };
-}
-
-static inline f32_v2_t f32_v2_sub_s(f32_v2_t a, f32_t s) {
-  return (f32_v2_t){
-    .x = a.x - s,
-    .y = a.y - s,
-  };
-}
-
-static inline f64_v2_t f64_v2_add(f64_v2_t a, f64_v2_t b) {
-  return (f64_v2_t){
-    .x = a.x + b.x,
-    .y = a.y + b.y,
-  };
-}
-
-static inline f64_v2_t f64_v2_add_s(f64_v2_t a, f64_t s) {
-  return (f64_v2_t){
-    .x = a.x + s,
-    .y = a.y + s,
-  };
-}
-
-static inline void
-f64_v2_cartesian(f64_v2_t* domain, u32_v2_t shape, f64_v4_t bounds) {
-  u32_v2_t itr;
-  f64_v2_t point;
-  const f64_v2_t interval = (f64_v2_t){
-    .x = (bounds.bx - bounds.ax) / (f64_t)(shape.width - 1),
-    .y = (bounds.by - bounds.ay) / (f64_t)(shape.height - 1),
-  };
-
-  point.y = bounds.ay;
-  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
-    point.x = bounds.ax;
-    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
-      *domain++ = point;
-      point.x += interval.x;
-    }
-    point.y += interval.y;
-  }
-}
-
-static inline void
-f64_v2_cartesian_s(f64_v2_t* domain, u32_v2_t shape, f64_v4_t bounds) {
-  u32_v2_t itr;
-  f64_t point_y;
-  const f64_v2_t interval = (f64_v2_t){
-    .x = (bounds.bx - bounds.ax) / (f64_t)(shape.width - 1),
-    .y = (bounds.by - bounds.ay) / (f64_t)(shape.height - 1),
-  };
-
-  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
-    point_y = bounds.ay + interval.y * (f64_t)itr.y;
-    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
-      *domain++ = (f64_v2_t){
-        .x = bounds.ax + interval.x * (f64_t)itr.x,
-        .y = point_y,
-      };
-    }
-  }
-}
-
-static inline f64_t f64_v2_dist(f64_v2_t a, f64_v2_t b) {
-  const f64_v2_t v = (f64_v2_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-  };
-
-  return __builtin_sqrt(v.x * v.x + v.y * v.y);
-}
-
-static inline f64_t f64_v2_dist_2(f64_v2_t a, f64_v2_t b) {
-  const f64_v2_t v = (f64_v2_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-  };
-
-  return v.x * v.x + v.y * v.y;
-}
-
-static inline f64_t f64_v2_mag(f64_v2_t v) {
-  return __builtin_sqrt(v.x * v.x + v.y * v.y);
-}
-
-static inline f64_t f64_v2_mag_2(f64_v2_t v) {
-  return v.x * v.x + v.y * v.y;
-}
-
-static inline f64_v2_t f64_v2_max(f64_v2_t a, f64_v2_t b) {
-  return (f64_v2_t){
-    .x = (a.x > b.x) ? a.x : b.x,
-    .y = (a.y > b.y) ? a.y : b.y,
-  };
-}
-
-static inline f64_v2_t f64_v2_min(f64_v2_t a, f64_v2_t b) {
-  return (f64_v2_t){
-    .x = (a.x < b.x) ? a.x : b.x,
-    .y = (a.y < b.y) ? a.y : b.y,
-  };
-}
-
-static inline f64_v2_t f64_v2_mul(f64_v2_t a, f64_v2_t b) {
-  return (f64_v2_t){
-    .x = a.x * b.x,
-    .y = a.y * b.y,
-  };
-}
-
-static inline f64_v2_t f64_v2_mul_s(f64_v2_t a, f64_t s) {
-  return (f64_v2_t){
-    .x = a.x * s,
-    .y = a.y * s,
-  };
-}
-
-static inline f64_v2_t f64_v2_neg(f64_v2_t v) {
-  return (f64_v2_t){
-    .x = -v.x,
-    .y = -v.y,
-  };
-}
-
-static inline f64_v2_t f64_v2_norm(f64_v2_t v) {
-  const f64_t mag = __builtin_sqrt(v.x * v.x + v.y * v.y);
-
-  return (f64_v2_t){
-    .x = v.x / mag,
-    .y = v.y / mag,
-  };
-}
-
-static inline f64_v2_t f64_v2_sub(f64_v2_t a, f64_v2_t b) {
-  return (f64_v2_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-  };
-}
-
-static inline f64_v2_t f64_v2_sub_s(f64_v2_t a, f64_t s) {
-  return (f64_v2_t){
-    .x = a.x - s,
-    .y = a.y - s,
-  };
-}
-
+[[maybe_unused]]
 static inline f32_v3_t f32_v3_add(f32_v3_t a, f32_v3_t b) {
   return (f32_v3_t){
     .x = a.x + b.x,
@@ -1077,6 +820,7 @@ static inline f32_v3_t f32_v3_add(f32_v3_t a, f32_v3_t b) {
   };
 }
 
+[[maybe_unused]]
 static inline f32_v3_t f32_v3_add_s(f32_v3_t a, f32_t s) {
   return (f32_v3_t){
     .x = a.x + s,
@@ -1085,226 +829,7 @@ static inline f32_v3_t f32_v3_add_s(f32_v3_t a, f32_t s) {
   };
 }
 
-static inline f32_v3_t f32_v3_cross(f32_v3_t a, f32_v3_t b) {
-  return (f32_v3_t){
-    .x = a.y * b.z - a.z * b.y,
-    .y = a.z * b.x - a.x * b.z,
-    .z = a.x * b.y - a.y * b.x,
-  };
-}
-
-static inline f32_t f32_v3_dist(f32_v3_t a, f32_v3_t b) {
-  const f32_v3_t v = (f32_v3_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-  };
-
-  return __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-static inline f32_t f32_v3_dist_2(f32_v3_t a, f32_v3_t b) {
-  const f32_v3_t v = (f32_v3_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-  };
-
-  return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static inline f32_t f32_v3_mag(f32_v3_t v) {
-  return __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-static inline f32_t f32_v3_mag_2(f32_v3_t v) {
-  return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static inline f32_v3_t f32_v3_max(f32_v3_t a, f32_v3_t b) {
-  return (f32_v3_t){
-    .x = (a.x > b.x) ? a.x : b.x,
-    .y = (a.y > b.y) ? a.y : b.y,
-    .z = (a.z > b.z) ? a.z : b.z,
-  };
-}
-
-static inline f32_v3_t f32_v3_min(f32_v3_t a, f32_v3_t b) {
-  return (f32_v3_t){
-    .x = (a.x < b.x) ? a.x : b.x,
-    .y = (a.y < b.y) ? a.y : b.y,
-    .z = (a.z < b.z) ? a.z : b.z,
-  };
-}
-
-static inline f32_v3_t f32_v3_mul(f32_v3_t a, f32_v3_t b) {
-  return (f32_v3_t){
-    .x = a.x * b.x,
-    .y = a.y * b.y,
-    .z = a.z * b.z,
-  };
-}
-
-static inline f32_v3_t f32_v3_mul_s(f32_v3_t a, f32_t s) {
-  return (f32_v3_t){
-    .x = a.x * s,
-    .y = a.y * s,
-    .z = a.z * s,
-  };
-}
-
-static inline f32_v3_t f32_v3_neg(f32_v3_t v) {
-  return (f32_v3_t){
-    .x = -v.x,
-    .y = -v.y,
-    .z = -v.z,
-  };
-}
-
-static inline f32_v3_t f32_v3_norm(f32_v3_t v) {
-  const f32_t mag = __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-
-  return (f32_v3_t){
-    .x = v.x / mag,
-    .y = v.y / mag,
-    .z = v.z / mag,
-  };
-}
-
-static inline f32_v3_t f32_v3_sub(f32_v3_t a, f32_v3_t b) {
-  return (f32_v3_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-  };
-}
-
-static inline f32_v3_t f32_v3_sub_s(f32_v3_t a, f32_t s) {
-  return (f32_v3_t){
-    .x = a.x - s,
-    .y = a.y - s,
-    .z = a.z - s,
-  };
-}
-
-static inline f64_v3_t f64_v3_add(f64_v3_t a, f64_v3_t b) {
-  return (f64_v3_t){
-    .x = a.x + b.x,
-    .y = a.y + b.y,
-    .z = a.z + b.z,
-  };
-}
-
-static inline f64_v3_t f64_v3_add_s(f64_v3_t a, f64_t s) {
-  return (f64_v3_t){
-    .x = a.x + s,
-    .y = a.y + s,
-    .z = a.z + s,
-  };
-}
-
-static inline f64_v3_t f64_v3_cross(f64_v3_t a, f64_v3_t b) {
-  return (f64_v3_t){
-    .x = a.y * b.z - a.z * b.y,
-    .y = a.z * b.x - a.x * b.z,
-    .z = a.x * b.y - a.y * b.x,
-  };
-}
-
-static inline f64_t f64_v3_dist(f64_v3_t a, f64_v3_t b) {
-  const f64_v3_t v = (f64_v3_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-  };
-
-  return __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-static inline f64_t f64_v3_dist_2(f64_v3_t a, f64_v3_t b) {
-  const f64_v3_t v = (f64_v3_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-  };
-
-  return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static inline f64_t f64_v3_mag(f64_v3_t v) {
-  return __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-static inline f64_t f64_v3_mag_2(f64_v3_t v) {
-  return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-static inline f64_v3_t f64_v3_max(f64_v3_t a, f64_v3_t b) {
-  return (f64_v3_t){
-    .x = (a.x > b.x) ? a.x : b.x,
-    .y = (a.y > b.y) ? a.y : b.y,
-    .z = (a.z > b.z) ? a.z : b.z,
-  };
-}
-
-static inline f64_v3_t f64_v3_min(f64_v3_t a, f64_v3_t b) {
-  return (f64_v3_t){
-    .x = (a.x < b.x) ? a.x : b.x,
-    .y = (a.y < b.y) ? a.y : b.y,
-    .z = (a.z < b.z) ? a.z : b.z,
-  };
-}
-
-static inline f64_v3_t f64_v3_mul(f64_v3_t a, f64_v3_t b) {
-  return (f64_v3_t){
-    .x = a.x * b.x,
-    .y = a.y * b.y,
-    .z = a.z * b.z,
-  };
-}
-
-static inline f64_v3_t f64_v3_mul_s(f64_v3_t a, f64_t s) {
-  return (f64_v3_t){
-    .x = a.x * s,
-    .y = a.y * s,
-    .z = a.z * s,
-  };
-}
-
-static inline f64_v3_t f64_v3_neg(f64_v3_t v) {
-  return (f64_v3_t){
-    .x = -v.x,
-    .y = -v.y,
-    .z = -v.z,
-  };
-}
-
-static inline f64_v3_t f64_v3_norm(f64_v3_t v) {
-  const f64_t mag = __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-
-  return (f64_v3_t){
-    .x = v.x / mag,
-    .y = v.y / mag,
-    .z = v.z / mag,
-  };
-}
-
-static inline f64_v3_t f64_v3_sub(f64_v3_t a, f64_v3_t b) {
-  return (f64_v3_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-  };
-}
-
-static inline f64_v3_t f64_v3_sub_s(f64_v3_t a, f64_t s) {
-  return (f64_v3_t){
-    .x = a.x - s,
-    .y = a.y - s,
-    .z = a.z - s,
-  };
-}
-
+[[maybe_unused]]
 static inline f32_v4_t f32_v4_add(f32_v4_t a, f32_v4_t b) {
   return (f32_v4_t){
     .x = a.x + b.x,
@@ -1314,6 +839,7 @@ static inline f32_v4_t f32_v4_add(f32_v4_t a, f32_v4_t b) {
   };
 }
 
+[[maybe_unused]]
 static inline f32_v4_t f32_v4_add_s(f32_v4_t a, f32_t s) {
   return (f32_v4_t){
     .x = a.x + s,
@@ -1323,111 +849,41 @@ static inline f32_v4_t f32_v4_add_s(f32_v4_t a, f32_t s) {
   };
 }
 
-static inline f32_t f32_v4_dist(f32_v4_t a, f32_v4_t b) {
-  const f32_v4_t v = (f32_v4_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-    .w = a.w - b.w,
-  };
-
-  return __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
-}
-
-static inline f32_t f32_v4_dist_2(f32_v4_t a, f32_v4_t b) {
-  const f32_v4_t v = (f32_v4_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-    .w = a.w - b.w,
-  };
-
-  return v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;
-}
-
-static inline f32_t f32_v4_mag(f32_v4_t v) {
-  return __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
-}
-
-static inline f32_t f32_v4_mag_2(f32_v4_t v) {
-  return v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;
-}
-
-static inline f32_v4_t f32_v4_max(f32_v4_t a, f32_v4_t b) {
-  return (f32_v4_t){
-    .x = (a.x > b.x) ? a.x : b.x,
-    .y = (a.y > b.y) ? a.y : b.y,
-    .z = (a.z > b.z) ? a.z : b.z,
-    .w = (a.w > b.w) ? a.w : b.w,
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_add(f64_v2_t a, f64_v2_t b) {
+  return (f64_v2_t){
+    .x = a.x + b.x,
+    .y = a.y + b.y,
   };
 }
 
-static inline f32_v4_t f32_v4_min(f32_v4_t a, f32_v4_t b) {
-  return (f32_v4_t){
-    .x = (a.x < b.x) ? a.x : b.x,
-    .y = (a.y < b.y) ? a.y : b.y,
-    .z = (a.z < b.z) ? a.z : b.z,
-    .w = (a.w < b.w) ? a.w : b.w,
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_add_s(f64_v2_t a, f64_t s) {
+  return (f64_v2_t){
+    .x = a.x + s,
+    .y = a.y + s,
   };
 }
 
-static inline f32_v4_t f32_v4_mul(f32_v4_t a, f32_v4_t b) {
-  return (f32_v4_t){
-    .x = a.x * b.x,
-    .y = a.y * b.y,
-    .z = a.z * b.z,
-    .w = a.w * b.w,
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_add(f64_v3_t a, f64_v3_t b) {
+  return (f64_v3_t){
+    .x = a.x + b.x,
+    .y = a.y + b.y,
+    .z = a.z + b.z,
   };
 }
 
-static inline f32_v4_t f32_v4_mul_s(f32_v4_t a, f32_t s) {
-  return (f32_v4_t){
-    .x = a.x * s,
-    .y = a.y * s,
-    .z = a.z * s,
-    .w = a.w * s,
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_add_s(f64_v3_t a, f64_t s) {
+  return (f64_v3_t){
+    .x = a.x + s,
+    .y = a.y + s,
+    .z = a.z + s,
   };
 }
 
-static inline f32_v4_t f32_v4_neg(f32_v4_t v) {
-  return (f32_v4_t){
-    .x = -v.x,
-    .y = -v.y,
-    .z = -v.z,
-    .w = -v.w,
-  };
-}
-
-static inline f32_v4_t f32_v4_norm(f32_v4_t v) {
-  const f32_t mag =
-    __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
-
-  return (f32_v4_t){
-    .x = v.x / mag,
-    .y = v.y / mag,
-    .z = v.z / mag,
-    .w = v.w / mag,
-  };
-}
-
-static inline f32_v4_t f32_v4_sub(f32_v4_t a, f32_v4_t b) {
-  return (f32_v4_t){
-    .x = a.x - b.x,
-    .y = a.y - b.y,
-    .z = a.z - b.z,
-    .w = a.w - b.w,
-  };
-}
-
-static inline f32_v4_t f32_v4_sub_s(f32_v4_t a, f32_t s) {
-  return (f32_v4_t){
-    .x = a.x - s,
-    .y = a.y - s,
-    .z = a.z - s,
-    .w = a.w - s,
-  };
-}
-
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_add(f64_v4_t a, f64_v4_t b) {
   return (f64_v4_t){
     .x = a.x + b.x,
@@ -1437,6 +893,7 @@ static inline f64_v4_t f64_v4_add(f64_v4_t a, f64_v4_t b) {
   };
 }
 
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_add_s(f64_v4_t a, f64_t s) {
   return (f64_v4_t){
     .x = a.x + s,
@@ -1446,54 +903,623 @@ static inline f64_v4_t f64_v4_add_s(f64_v4_t a, f64_t s) {
   };
 }
 
+// INFO: -> cartesian grid
+
+[[maybe_unused]] [[gnu::nonnull]]
+static inline void
+f32_v2_grid(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
+  f32_v2_t const interval = (f32_v2_t){
+    .x = (bounds.bx - bounds.ax) / (f32_t)(shape.width - 1),
+    .y = (bounds.by - bounds.ay) / (f32_t)(shape.height - 1),
+  };
+  u32_v2_t itr;
+  f32_v2_t point;
+
+  point.y = bounds.ay;
+  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
+    point.x = bounds.ax;
+    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
+      *domain++ = point;
+      point.x += interval.x;
+    }
+    point.y += interval.y;
+  }
+}
+
+[[maybe_unused]] [[gnu::nonnull]]
+static inline void
+f32_v2_grid_stable(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
+  f32_v2_t const interval = (f32_v2_t){
+    .x = (bounds.bx - bounds.ax) / (f32_t)(shape.width - 1),
+    .y = (bounds.by - bounds.ay) / (f32_t)(shape.height - 1),
+  };
+  u32_v2_t itr;
+  f32_t point_y = 0.0F;
+
+  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
+    point_y = (interval.y * (f32_t)itr.y) + bounds.ay;
+    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
+      *domain++ = (f32_v2_t){
+        .x = (interval.x * (f32_t)itr.x) + bounds.ax,
+        .y = point_y,
+      };
+    }
+  }
+}
+
+[[maybe_unused]] [[gnu::nonnull]]
+static inline void
+f64_v2_grid(f64_v2_t* domain, u32_v2_t shape, f64_v4_t bounds) {
+  f64_v2_t const interval = (f64_v2_t){
+    .x = (bounds.bx - bounds.ax) / (f64_t)(shape.width - 1),
+    .y = (bounds.by - bounds.ay) / (f64_t)(shape.height - 1),
+  };
+  u32_v2_t itr;
+  f64_v2_t point;
+
+  point.y = bounds.ay;
+  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
+    point.x = bounds.ax;
+    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
+      *domain++ = point;
+      point.x += interval.x;
+    }
+    point.y += interval.y;
+  }
+}
+
+[[maybe_unused]] [[gnu::nonnull]]
+static inline void
+f64_v2_grid_stable(f64_v2_t* domain, u32_v2_t shape, f64_v4_t bounds) {
+  f64_v2_t const interval = (f64_v2_t){
+    .x = (bounds.bx - bounds.ax) / (f64_t)(shape.width - 1),
+    .y = (bounds.by - bounds.ay) / (f64_t)(shape.height - 1),
+  };
+  u32_v2_t itr;
+  f64_t point_y = 0.0;
+
+  for (itr.y = 0; itr.y < shape.height; ++itr.y) {
+    point_y = (interval.y * (f64_t)itr.y) + bounds.ay;
+    for (itr.x = 0; itr.x < shape.width; ++itr.x) {
+      *domain++ = (f64_v2_t){
+        .x = (interval.x * (f64_t)itr.x) + bounds.ax,
+        .y = point_y,
+      };
+    }
+  }
+}
+
+// INFO: -> cross product
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_cross(f32_v3_t a, f32_v3_t b) {
+  return (f32_v3_t){
+    .x = (a.y * b.z) - (a.z * b.y),
+    .y = (a.z * b.x) - (a.x * b.z),
+    .z = (a.x * b.y) - (a.y * b.x),
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_cross(f64_v3_t a, f64_v3_t b) {
+  return (f64_v3_t){
+    .x = (a.y * b.z) - (a.z * b.y),
+    .y = (a.z * b.x) - (a.x * b.z),
+    .z = (a.x * b.y) - (a.y * b.x),
+  };
+}
+
+// INFO: -> distance
+
+[[maybe_unused]]
+static inline f32_t f32_v2_dist(f32_v2_t a, f32_v2_t b) {
+  f32_v2_t const v = (f32_v2_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+  };
+
+  return __builtin_sqrtf((v.x * v.x) + (v.y * v.y));
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v2_dist_2(f32_v2_t a, f32_v2_t b) {
+  f32_v2_t const v = (f32_v2_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+  };
+
+  return (v.x * v.x) + (v.y * v.y);
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v3_dist(f32_v3_t a, f32_v3_t b) {
+  f32_v3_t const v = (f32_v3_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+  };
+
+  return __builtin_sqrtf((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v3_dist_2(f32_v3_t a, f32_v3_t b) {
+  f32_v3_t const v = (f32_v3_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+  };
+
+  return (v.x * v.x) + (v.y * v.y) + (v.z * v.z);
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v4_dist(f32_v4_t a, f32_v4_t b) {
+  f32_v4_t const v = (f32_v4_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+    .w = a.w - b.w,
+  };
+
+  return __builtin_sqrtf((v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w));
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v4_dist_2(f32_v4_t a, f32_v4_t b) {
+  f32_v4_t const v = (f32_v4_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+    .w = a.w - b.w,
+  };
+
+  return (v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w);
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v2_dist(f64_v2_t a, f64_v2_t b) {
+  f64_v2_t const v = (f64_v2_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+  };
+
+  return __builtin_sqrt((v.x * v.x) + (v.y * v.y));
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v2_dist_2(f64_v2_t a, f64_v2_t b) {
+  f64_v2_t const v = (f64_v2_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+  };
+
+  return (v.x * v.x) + (v.y * v.y);
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v3_dist(f64_v3_t a, f64_v3_t b) {
+  f64_v3_t const v = (f64_v3_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+  };
+
+  return __builtin_sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v3_dist_2(f64_v3_t a, f64_v3_t b) {
+  f64_v3_t const v = (f64_v3_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+  };
+
+  return (v.x * v.x) + (v.y * v.y) + (v.z * v.z);
+}
+
+[[maybe_unused]]
 static inline f64_t f64_v4_dist(f64_v4_t a, f64_v4_t b) {
-  const f64_v4_t v = (f64_v4_t){
+  f64_v4_t const v = (f64_v4_t){
     .x = a.x - b.x,
     .y = a.y - b.y,
     .z = a.z - b.z,
     .w = a.w - b.w,
   };
 
-  return __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
+  return __builtin_sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w));
 }
 
+[[maybe_unused]]
 static inline f64_t f64_v4_dist_2(f64_v4_t a, f64_v4_t b) {
-  const f64_v4_t v = (f64_v4_t){
+  f64_v4_t const v = (f64_v4_t){
     .x = a.x - b.x,
     .y = a.y - b.y,
     .z = a.z - b.z,
     .w = a.w - b.w,
   };
 
-  return v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;
+  return (v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w);
 }
 
+// INFO: -> division 'component-wise'
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_div(f32_v2_t a, f32_v2_t b) {
+  return (f32_v2_t){
+    .x = a.x / b.x,
+    .y = a.y / b.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_div_s(f32_v2_t a, f32_t s) {
+  return (f32_v2_t){
+    .x = a.x / s,
+    .y = a.y / s,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_div(f32_v3_t a, f32_v3_t b) {
+  return (f32_v3_t){
+    .x = a.x / b.x,
+    .y = a.y / b.y,
+    .z = a.z / b.z,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_div_s(f32_v3_t a, f32_t s) {
+  return (f32_v3_t){
+    .x = a.x / s,
+    .y = a.y / s,
+    .z = a.z / s,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_div(f32_v4_t a, f32_v4_t b) {
+  return (f32_v4_t){
+    .x = a.x / b.x,
+    .y = a.y / b.y,
+    .z = a.z / b.z,
+    .w = a.w / b.w,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_div_s(f32_v4_t a, f32_t s) {
+  return (f32_v4_t){
+    .x = a.x / s,
+    .y = a.y / s,
+    .z = a.z / s,
+    .w = a.w / s,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_div(f64_v2_t a, f64_v2_t b) {
+  return (f64_v2_t){
+    .x = a.x / b.x,
+    .y = a.y / b.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_div_s(f64_v2_t a, f64_t s) {
+  return (f64_v2_t){
+    .x = a.x / s,
+    .y = a.y / s,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_div(f64_v3_t a, f64_v3_t b) {
+  return (f64_v3_t){
+    .x = a.x / b.x,
+    .y = a.y / b.y,
+    .z = a.z / b.z,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_div_s(f64_v3_t a, f64_t s) {
+  return (f64_v3_t){
+    .x = a.x / s,
+    .y = a.y / s,
+    .z = a.z / s,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v4_t f64_v4_div(f64_v4_t a, f64_v4_t b) {
+  return (f64_v4_t){
+    .x = a.x / b.x,
+    .y = a.y / b.y,
+    .z = a.z / b.z,
+    .w = a.w / b.w,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v4_t f64_v4_div_s(f64_v4_t a, f64_t s) {
+  return (f64_v4_t){
+    .x = a.x / s,
+    .y = a.y / s,
+    .z = a.z / s,
+    .w = a.w / s,
+  };
+}
+
+// INFO: -> dot product
+
+[[maybe_unused]]
+static inline f32_t f32_v2_dot(f32_v2_t a, f32_v2_t b) {
+  return (a.x * b.x) + (a.y * b.y);
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v3_dot(f32_v3_t a, f32_v3_t b) {
+  return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v4_dot(f32_v4_t a, f32_v4_t b) {
+  return (a.x * b.x) + (a.y * b.y) + (a.z * b.z) + (a.w * b.w);
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v2_dot(f64_v2_t a, f64_v2_t b) {
+  return (a.x * b.x) + (a.y * b.y);
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v3_dot(f64_v3_t a, f64_v3_t b) {
+  return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v4_dot(f64_v4_t a, f64_v4_t b) {
+  return (a.x * b.x) + (a.y * b.y) + (a.z * b.z) + (a.w * b.w);
+}
+
+// INFO: -> magnitude
+
+[[maybe_unused]]
+static inline f32_t f32_v2_mag(f32_v2_t v) {
+  return __builtin_sqrtf((v.x * v.x) + (v.y * v.y));
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v3_mag(f32_v3_t v) {
+  return __builtin_sqrtf((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
+}
+
+[[maybe_unused]]
+static inline f32_t f32_v4_mag(f32_v4_t v) {
+  return __builtin_sqrtf((v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w));
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v2_mag(f64_v2_t v) {
+  return __builtin_sqrt((v.x * v.x) + (v.y * v.y));
+}
+
+[[maybe_unused]]
+static inline f64_t f64_v3_mag(f64_v3_t v) {
+  return __builtin_sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
+}
+
+[[maybe_unused]]
 static inline f64_t f64_v4_mag(f64_v4_t v) {
-  return __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
+  return __builtin_sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w));
 }
 
-static inline f64_t f64_v4_mag_2(f64_v4_t v) {
-  return v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;
+// INFO: -> max
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_max(f32_v2_t a, f32_v2_t b) {
+  return (f32_v2_t){
+    .x = __builtin_fmaxf(a.x, b.x),
+    .y = __builtin_fmaxf(a.y, b.y),
+  };
 }
 
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_max(f32_v3_t a, f32_v3_t b) {
+  return (f32_v3_t){
+    .x = __builtin_fmaxf(a.x, b.x),
+    .y = __builtin_fmaxf(a.y, b.y),
+    .z = __builtin_fmaxf(a.z, b.z),
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_max(f32_v4_t a, f32_v4_t b) {
+  return (f32_v4_t){
+    .x = __builtin_fmaxf(a.x, b.x),
+    .y = __builtin_fmaxf(a.y, b.y),
+    .z = __builtin_fmaxf(a.z, b.z),
+    .w = __builtin_fmaxf(a.w, b.w),
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_max(f64_v2_t a, f64_v2_t b) {
+  return (f64_v2_t){
+    .x = __builtin_fmax(a.x, b.x),
+    .y = __builtin_fmax(a.y, b.y),
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_max(f64_v3_t a, f64_v3_t b) {
+  return (f64_v3_t){
+    .x = __builtin_fmax(a.x, b.x),
+    .y = __builtin_fmax(a.y, b.y),
+    .z = __builtin_fmax(a.z, b.z),
+  };
+}
+
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_max(f64_v4_t a, f64_v4_t b) {
   return (f64_v4_t){
-    .x = (a.x > b.x) ? a.x : b.x,
-    .y = (a.y > b.y) ? a.y : b.y,
-    .z = (a.z > b.z) ? a.z : b.z,
-    .w = (a.w > b.w) ? a.w : b.w,
+    .x = __builtin_fmax(a.x, b.x),
+    .y = __builtin_fmax(a.y, b.y),
+    .z = __builtin_fmax(a.z, b.z),
+    .w = __builtin_fmax(a.w, b.w),
   };
 }
 
+// INFO: -> min
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_min(f32_v2_t a, f32_v2_t b) {
+  return (f32_v2_t){
+    .x = __builtin_fminf(a.x, b.x),
+    .y = __builtin_fminf(a.y, b.y),
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_min(f32_v3_t a, f32_v3_t b) {
+  return (f32_v3_t){
+    .x = __builtin_fminf(a.x, b.x),
+    .y = __builtin_fminf(a.y, b.y),
+    .z = __builtin_fminf(a.z, b.z),
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_min(f32_v4_t a, f32_v4_t b) {
+  return (f32_v4_t){
+    .x = __builtin_fminf(a.x, b.x),
+    .y = __builtin_fminf(a.y, b.y),
+    .z = __builtin_fminf(a.z, b.z),
+    .w = __builtin_fminf(a.w, b.w),
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_min(f64_v2_t a, f64_v2_t b) {
+  return (f64_v2_t){
+    .x = __builtin_fmin(a.x, b.x),
+    .y = __builtin_fmin(a.y, b.y),
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_min(f64_v3_t a, f64_v3_t b) {
+  return (f64_v3_t){
+    .x = __builtin_fmin(a.x, b.x),
+    .y = __builtin_fmin(a.y, b.y),
+    .z = __builtin_fmin(a.z, b.z),
+  };
+}
+
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_min(f64_v4_t a, f64_v4_t b) {
   return (f64_v4_t){
-    .x = (a.x < b.x) ? a.x : b.x,
-    .y = (a.y < b.y) ? a.y : b.y,
-    .z = (a.z < b.z) ? a.z : b.z,
-    .w = (a.w < b.w) ? a.w : b.w,
+    .x = __builtin_fmin(a.x, b.x),
+    .y = __builtin_fmin(a.y, b.y),
+    .z = __builtin_fmin(a.z, b.z),
+    .w = __builtin_fmin(a.w, b.w),
   };
 }
 
+// INFO: -> multiplication
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_mul(f32_v2_t a, f32_v2_t b) {
+  return (f32_v2_t){
+    .x = a.x * b.x,
+    .y = a.y * b.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_mul_s(f32_v2_t a, f32_t s) {
+  return (f32_v2_t){
+    .x = a.x * s,
+    .y = a.y * s,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_mul(f32_v3_t a, f32_v3_t b) {
+  return (f32_v3_t){
+    .x = a.x * b.x,
+    .y = a.y * b.y,
+    .z = a.z * b.z,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_mul_s(f32_v3_t a, f32_t s) {
+  return (f32_v3_t){
+    .x = a.x * s,
+    .y = a.y * s,
+    .z = a.z * s,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_mul(f32_v4_t a, f32_v4_t b) {
+  return (f32_v4_t){
+    .x = a.x * b.x,
+    .y = a.y * b.y,
+    .z = a.z * b.z,
+    .w = a.w * b.w,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_mul_s(f32_v4_t a, f32_t s) {
+  return (f32_v4_t){
+    .x = a.x * s,
+    .y = a.y * s,
+    .z = a.z * s,
+    .w = a.w * s,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_mul(f64_v2_t a, f64_v2_t b) {
+  return (f64_v2_t){
+    .x = a.x * b.x,
+    .y = a.y * b.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_mul_s(f64_v2_t a, f64_t s) {
+  return (f64_v2_t){
+    .x = a.x * s,
+    .y = a.y * s,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_mul(f64_v3_t a, f64_v3_t b) {
+  return (f64_v3_t){
+    .x = a.x * b.x,
+    .y = a.y * b.y,
+    .z = a.z * b.z,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_mul_s(f64_v3_t a, f64_t s) {
+  return (f64_v3_t){
+    .x = a.x * s,
+    .y = a.y * s,
+    .z = a.z * s,
+  };
+}
+
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_mul(f64_v4_t a, f64_v4_t b) {
   return (f64_v4_t){
     .x = a.x * b.x,
@@ -1503,6 +1529,7 @@ static inline f64_v4_t f64_v4_mul(f64_v4_t a, f64_v4_t b) {
   };
 }
 
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_mul_s(f64_v4_t a, f64_t s) {
   return (f64_v4_t){
     .x = a.x * s,
@@ -1512,6 +1539,53 @@ static inline f64_v4_t f64_v4_mul_s(f64_v4_t a, f64_t s) {
   };
 }
 
+// INFO: -> negation
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_neg(f32_v2_t v) {
+  return (f32_v2_t){
+    .x = -v.x,
+    .y = -v.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_neg(f32_v3_t v) {
+  return (f32_v3_t){
+    .x = -v.x,
+    .y = -v.y,
+    .z = -v.z,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_neg(f32_v4_t v) {
+  return (f32_v4_t){
+    .x = -v.x,
+    .y = -v.y,
+    .z = -v.z,
+    .w = -v.w,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_neg(f64_v2_t v) {
+  return (f64_v2_t){
+    .x = -v.x,
+    .y = -v.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_neg(f64_v3_t v) {
+  return (f64_v3_t){
+    .x = -v.x,
+    .y = -v.y,
+    .z = -v.z,
+  };
+}
+
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_neg(f64_v4_t v) {
   return (f64_v4_t){
     .x = -v.x,
@@ -1521,9 +1595,67 @@ static inline f64_v4_t f64_v4_neg(f64_v4_t v) {
   };
 }
 
+// INFO: -> norm
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_norm(f32_v2_t v) {
+  f32_t const mag = __builtin_sqrtf((v.x * v.x) + (v.y * v.y));
+
+  return (f32_v2_t){
+    .x = v.x / mag,
+    .y = v.y / mag,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_norm(f32_v3_t v) {
+  f32_t const mag = __builtin_sqrtf((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
+
+  return (f32_v3_t){
+    .x = v.x / mag,
+    .y = v.y / mag,
+    .z = v.z / mag,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_norm(f32_v4_t v) {
+  f32_t const mag =
+    __builtin_sqrtf((v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w));
+
+  return (f32_v4_t){
+    .x = v.x / mag,
+    .y = v.y / mag,
+    .z = v.z / mag,
+    .w = v.w / mag,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_norm(f64_v2_t v) {
+  f64_t const mag = __builtin_sqrt((v.x * v.x) + (v.y * v.y));
+
+  return (f64_v2_t){
+    .x = v.x / mag,
+    .y = v.y / mag,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_norm(f64_v3_t v) {
+  f64_t const mag = __builtin_sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
+
+  return (f64_v3_t){
+    .x = v.x / mag,
+    .y = v.y / mag,
+    .z = v.z / mag,
+  };
+}
+
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_norm(f64_v4_t v) {
-  const f64_t mag =
-    __builtin_sqrt(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
+  f64_t const mag =
+    __builtin_sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z) + (v.w * v.w));
 
   return (f64_v4_t){
     .x = v.x / mag,
@@ -1533,6 +1665,97 @@ static inline f64_v4_t f64_v4_norm(f64_v4_t v) {
   };
 }
 
+// INFO: -> subtraction
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_sub(f32_v2_t a, f32_v2_t b) {
+  return (f32_v2_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v2_t f32_v2_sub_s(f32_v2_t a, f32_t s) {
+  return (f32_v2_t){
+    .x = a.x - s,
+    .y = a.y - s,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_sub(f32_v3_t a, f32_v3_t b) {
+  return (f32_v3_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v3_t f32_v3_sub_s(f32_v3_t a, f32_t s) {
+  return (f32_v3_t){
+    .x = a.x - s,
+    .y = a.y - s,
+    .z = a.z - s,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_sub(f32_v4_t a, f32_v4_t b) {
+  return (f32_v4_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+    .w = a.w - b.w,
+  };
+}
+
+[[maybe_unused]]
+static inline f32_v4_t f32_v4_sub_s(f32_v4_t a, f32_t s) {
+  return (f32_v4_t){
+    .x = a.x - s,
+    .y = a.y - s,
+    .z = a.z - s,
+    .w = a.w - s,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_sub(f64_v2_t a, f64_v2_t b) {
+  return (f64_v2_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v2_t f64_v2_sub_s(f64_v2_t a, f64_t s) {
+  return (f64_v2_t){
+    .x = a.x - s,
+    .y = a.y - s,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_sub(f64_v3_t a, f64_v3_t b) {
+  return (f64_v3_t){
+    .x = a.x - b.x,
+    .y = a.y - b.y,
+    .z = a.z - b.z,
+  };
+}
+
+[[maybe_unused]]
+static inline f64_v3_t f64_v3_sub_s(f64_v3_t a, f64_t s) {
+  return (f64_v3_t){
+    .x = a.x - s,
+    .y = a.y - s,
+    .z = a.z - s,
+  };
+}
+
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_sub(f64_v4_t a, f64_v4_t b) {
   return (f64_v4_t){
     .x = a.x - b.x,
@@ -1542,6 +1765,7 @@ static inline f64_v4_t f64_v4_sub(f64_v4_t a, f64_v4_t b) {
   };
 }
 
+[[maybe_unused]]
 static inline f64_v4_t f64_v4_sub_s(f64_v4_t a, f64_t s) {
   return (f64_v4_t){
     .x = a.x - s,
