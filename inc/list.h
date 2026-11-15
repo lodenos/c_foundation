@@ -1,167 +1,203 @@
 #ifndef LIST_H
 #define LIST_H
 
-#include <stdlib.h>
 #include "type.h"
+#include <stdlib.h>
 
 typedef struct list_s list_t;
 typedef struct list_init_s list_init_t;
 
 struct list_s {
-  void* item;
   list_t* next;
+  void* payload;
 };
 
 struct list_init_s {
-  void* item;
+  void* payload;
 };
 
-// constructor
+// INFO: constructor
 
+[[gnu::nonnull]]
 static inline list_t* list_new(list_t** ctx) {
   *ctx = (list_t*)malloc(sizeof(list_t));
-  if (!*ctx)
-    return NULL;
-  **ctx = (list_t){0};
-  return *ctx; 
+  if (!*ctx) {
+    return nullptr;
+  }
+  **ctx = (list_t){
+    .next = nullptr,
+    .payload = nullptr,
+  };
+  return *ctx;
 }
 
+[[gnu::nonnull]]
 static inline list_t* list_new_init(list_t** ctx, list_init_t* init) {
   *ctx = (list_t*)malloc(sizeof(list_t));
-  if (!*ctx)
-    return NULL;
+  if (!*ctx) {
+    return nullptr;
+  }
   **ctx = (list_t){
-    .item = init->item,
-    .next = NULL
+    .next = nullptr,
+    .payload = init->payload,
   };
-  return *ctx; 
+  return *ctx;
 }
 
-// destructor
+// INFO: destructor
 
+[[gnu::nonnull]]
 static inline void list_delete(void* ctx) {
-  list_t* node;
-  list_t* prev;
+  list_t* node = nullptr;
 
-  node = (list_t*)ctx;
-  while (node) {
-    prev = node;
-    node = node->next;
-    free(prev);
-  }
+  do {
+    node = (list_t*)ctx;
+    ctx = node->next;
+    free(node);
+  } while (ctx);
 }
 
-// function -> insertion
+[[gnu::nonnull]]
+static inline void list_delete_fn(void* ctx, void (*fn)(void*)) {
+  list_t* node = nullptr;
 
+  do {
+    node = (list_t*)ctx;
+    ctx = node->next;
+    fn(node->payload);
+    free(node);
+  } while (ctx);
+}
+
+// INFO: -> insertion
+
+[[gnu::nonnull]]
 static inline list_t* list_push_at(list_t** ctx, list_t* node, u64_t index) {
-  list_t** current;
-  u64_t count;
-
-  current = ctx;
-  count = 0;
-  while (*current && count < index) {
-    current = &(*current)->next;
-    ++count;
+  while (index--) {
+    ctx = &(*ctx)->next;
   }
-  if (count < index)
-    return NULL;
-  node->next = *current;
-  *current = node;
+  node->next = *ctx;
+  *ctx = node;
   return node;
 }
 
+[[gnu::nonnull]]
 static inline list_t* list_push_head(list_t** ctx, list_t* node) {
   node->next = *ctx;
   *ctx = node;
   return node;
 }
 
+[[gnu::nonnull]]
 static inline list_t* list_push_tail(list_t** ctx, list_t* node) {
-  list_t** current;
-
-  current = ctx;
-  while (*current)
-    current = &(*current)->next;
-  *current = node;
-  return *ctx;
+  while (*ctx) {
+    ctx = &(*ctx)->next;
+  }
+  node->next = nullptr;
+  *ctx = node;
+  return node;
 }
 
-// function -> iterator
+// INFO: -> iterator
 
-#define list_each(list, node) for (node = list; node; node = node->next)
+#define list_each(list, node)                                                  \
+  for ((node) = (list); (node); (node) = (node)->next)
 
-// function -> query
+// INFO: -> query
 
+[[gnu::nonnull]]
 static inline list_t* list_index(list_t* ctx, u64_t index) {
-  while (ctx && index--)
+  while (index--) {
     ctx = ctx->next;
+  }
   return ctx;
 }
 
-static inline u64_t list_size(list_t* ctx) {
-  u64_t count;
+[[gnu::nonnull]]
+static inline u64_t list_size(list_t const* ctx) {
+  u64_t count = 0;
 
-  count = 0;
-  while (ctx) {
-    ctx = ctx->next;
+  do {
     ++count;
-  }
+    ctx = ctx->next;
+  } while (ctx);
   return count;
 }
 
-// function -> removal
+// INFO: -> removal
 
-static inline list_t* list_clear(list_t* ctx, void (*fn)(void*)) {
-  list_t* head = ctx;
-
-  while (ctx) {
-    fn(ctx->item);
-    ctx = ctx->next;
-  }
-  return head;
-}
-
+[[gnu::nonnull]]
 static inline list_t* list_pop_at(list_t** ctx, u64_t index) {
-  list_t* current;
-  list_t* node;
-  u64_t count;
+  list_t* node = nullptr;
 
-  if (index == 0) {
-    node = *ctx;
-    *ctx = node->next;
-    return node;
+  while (index--) {
+    ctx = &(*ctx)->next;
   }
-  current = *ctx;
-  count = 1;
-  while (current->next && count < index) {
-    current = current->next;
-    ++count;
-  }
-  if (!current->next)
-    return NULL;
-  node = current->next;
-  current->next = node->next;
+  node = *ctx;
+  *ctx = node->next;
+  node->next = nullptr;
   return node;
 }
 
+[[gnu::nonnull]]
 static inline list_t* list_pop_head(list_t** ctx) {
-  list_t* node;
+  list_t* node = nullptr;
 
   node = *ctx;
   *ctx = node->next;
+  node->next = nullptr;
   return node;
 }
 
+[[gnu::nonnull]]
 static inline list_t* list_pop_tail(list_t** ctx) {
-  list_t** current;
-  list_t* node;
+  list_t* node = nullptr;
 
-  current = ctx;
-  while ((*current)->next)
-    current = &(*current)->next;
-  node = *current;
-  *current = NULL;
+  while ((*ctx)->next) {
+    ctx = &(*ctx)->next;
+  }
+  node = *ctx;
+  *ctx = nullptr;
   return node;
+}
+
+// INFO: -> transform
+
+[[gnu::nonnull]]
+static inline list_t* list_concat(list_t** ctx, list_t* other) {
+  while (*ctx) {
+    ctx = &(*ctx)->next;
+  }
+  *ctx = other;
+  return other;
+}
+
+[[gnu::nonnull]]
+static inline list_t* list_reverse(list_t** ctx) {
+  list_t* prev = nullptr;
+  list_t* node = nullptr;
+  list_t* next = *ctx;
+
+  do {
+    node = next;
+    next = node->next;
+    node->next = prev;
+    prev = node;
+  } while (next);
+  *ctx = prev;
+  return prev;
+}
+
+[[gnu::nonnull]]
+static inline list_t* list_split(list_t** ctx, u64_t index) {
+  list_t* rest = nullptr;
+
+  while (index--) {
+    ctx = &(*ctx)->next;
+  }
+  rest = *ctx;
+  *ctx = nullptr;
+  return rest;
 }
 
 #endif
