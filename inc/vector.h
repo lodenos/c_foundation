@@ -905,7 +905,7 @@ static inline f64_v4_t f64_v4_add_s(f64_v4_t a, f64_t s) {
 
 // INFO: -> cartesian grid
 
-[[maybe_unused]] [[gnu::nonnull]]
+[[maybe_unused, gnu::nonnull]]
 static inline void
 f32_v2_grid(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
   f32_v2_t const interval = (f32_v2_t){
@@ -926,7 +926,7 @@ f32_v2_grid(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
   }
 }
 
-[[maybe_unused]] [[gnu::nonnull]]
+[[maybe_unused, gnu::nonnull]]
 static inline void
 f32_v2_grid_stable(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
   f32_v2_t const interval = (f32_v2_t){
@@ -947,7 +947,7 @@ f32_v2_grid_stable(f32_v2_t* domain, u32_v2_t shape, f32_v4_t bounds) {
   }
 }
 
-[[maybe_unused]] [[gnu::nonnull]]
+[[maybe_unused, gnu::nonnull]]
 static inline void
 f64_v2_grid(f64_v2_t* domain, u32_v2_t shape, f64_v4_t bounds) {
   f64_v2_t const interval = (f64_v2_t){
@@ -968,7 +968,7 @@ f64_v2_grid(f64_v2_t* domain, u32_v2_t shape, f64_v4_t bounds) {
   }
 }
 
-[[maybe_unused]] [[gnu::nonnull]]
+[[maybe_unused, gnu::nonnull]]
 static inline void
 f64_v2_grid_stable(f64_v2_t* domain, u32_v2_t shape, f64_v4_t bounds) {
   f64_v2_t const interval = (f64_v2_t){
