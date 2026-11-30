@@ -212,6 +212,7 @@ static inline f64_t c64_abs(c64_t const z) {
 static inline f32_t c32_abs_2(c32_t const z) {
   return __builtin_fmaf(z.r, z.r, z.i * z.i);
 }
+
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline f64_t c64_abs_2(c64_t const z) {
   return __builtin_fma(z.r, z.r, z.i * z.i);
@@ -244,6 +245,7 @@ static inline c32_t c32_add_s(c32_t const z, f32_t const s) {
     .i = z.i,
   };
 }
+
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline c64_t c64_add_s(c64_t const z, f64_t const s) {
   return (c64_t){
@@ -258,9 +260,28 @@ static inline c64_t c64_add_s(c64_t const z, f64_t const s) {
 static inline f32_t c32_arg(c32_t const z) {
   return __builtin_atan2f(z.i, z.r);
 }
+
 [[nodiscard, gnu::pure, gnu::always_inline]]
 static inline f64_t c64_arg(c64_t const z) {
   return __builtin_atan2(z.i, z.r);
+}
+
+// INFO: -> conjugate
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline c32_t c32_conj(c32_t const z) {
+  return (c32_t){
+    .r = z.r,
+    .i = -z.i,
+  };
+}
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline c64_t c64_conj(c64_t const z) {
+  return (c64_t){
+    .r = z.r,
+    .i = -z.i,
+  };
 }
 
 // INFO: -> division with a complex
@@ -318,6 +339,7 @@ static inline c32_t c32_e(c32_t const z) {
     .i = r * __builtin_sinf(z.i),
   };
 }
+
 [[nodiscard, gnu::pure, gnu::always_inline]]
 static inline c64_t c64_e(c64_t const z) {
   f64_t const r = __builtin_exp(z.r);
@@ -377,6 +399,7 @@ static inline c32_t c32_mul_s(c32_t const z, f32_t const s) {
     .i = z.i * s,
   };
 }
+
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline c64_t c64_mul_s(c64_t const z, f64_t const s) {
   return (c64_t){
@@ -933,6 +956,28 @@ static inline h64_t h64_add_s(h64_t const q, f64_t const s) {
   };
 }
 
+// INFO: -> conjugate
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline h32_t h32_conj(h32_t const q) {
+  return (h32_t){
+    .r = q.r,
+    .i = -q.i,
+    .j = -q.j,
+    .k = -q.k,
+  };
+}
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline h64_t h64_conj(h64_t const q) {
+  return (h64_t){
+    .r = q.r,
+    .i = -q.i,
+    .j = -q.j,
+    .k = -q.k,
+  };
+}
+
 // INFO: -> division with a quaternion
 
 //  p^-1 * q
@@ -1177,6 +1222,8 @@ static inline h64_t h64_sub_s(h64_t const q, f64_t const s) {
 
 // INFO: Section -> Octonion
 
+// INFO: -> addition with a octonion
+
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline o32_t o32_add(o32_t const q, o32_t const p) {
   return (o32_t){
@@ -1204,6 +1251,38 @@ static inline o64_t o64_add(o64_t const q, o64_t const p) {
     .e7 = q.e7 + p.e7,
   };
 }
+
+// INFO: -> conjugate
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline o32_t o32_conj(o32_t const q) {
+  return (o32_t){
+    .e0 = q.e0,
+    .e1 = -q.e1,
+    .e2 = -q.e2,
+    .e3 = -q.e3,
+    .e4 = -q.e4,
+    .e5 = -q.e5,
+    .e6 = -q.e6,
+    .e7 = -q.e7,
+  };
+}
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline o64_t o64_conj(o64_t const q) {
+  return (o64_t){
+    .e0 = q.e0,
+    .e1 = -q.e1,
+    .e2 = -q.e2,
+    .e3 = -q.e3,
+    .e4 = -q.e4,
+    .e5 = -q.e5,
+    .e6 = -q.e6,
+    .e7 = -q.e7,
+  };
+}
+
+// INFO: -> multiplication with a octonion
 
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline o32_t o32_mul(o32_t const q, o32_t const p) {
@@ -1363,6 +1442,8 @@ static inline o64_t o64_mul(o64_t const q, o64_t const p) {
   };
 }
 
+// INFO: -> subtraction with a octonion
+
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline o32_t o32_sub(o32_t const q, o32_t const p) {
   return (o32_t){
@@ -1393,7 +1474,7 @@ static inline o64_t o64_sub(o64_t const q, o64_t const p) {
 
 // INFO: Section -> Sedenion
 
-// INFO: ->
+// INFO: -> addition with a sedenion
 
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline s32_t s32_add(s32_t const q, s32_t const p) {
@@ -1439,7 +1520,95 @@ static inline s64_t s64_add(s64_t const q, s64_t const p) {
   };
 }
 
-// INFO: ->
+// INFO: -> argument
+
+[[nodiscard, gnu::pure, gnu::hot, gnu::always_inline]]
+static inline f32_t s32_arg(s32_t const q) {
+  f32_t abs_2 = q.e15 * q.e15;
+  abs_2 = __builtin_fmaf(q.e14, q.e14, abs_2);
+  abs_2 = __builtin_fmaf(q.e13, q.e13, abs_2);
+  abs_2 = __builtin_fmaf(q.e12, q.e12, abs_2);
+  abs_2 = __builtin_fmaf(q.e11, q.e11, abs_2);
+  abs_2 = __builtin_fmaf(q.e10, q.e10, abs_2);
+  abs_2 = __builtin_fmaf(q.e9, q.e9, abs_2);
+  abs_2 = __builtin_fmaf(q.e8, q.e8, abs_2);
+  abs_2 = __builtin_fmaf(q.e7, q.e7, abs_2);
+  abs_2 = __builtin_fmaf(q.e6, q.e6, abs_2);
+  abs_2 = __builtin_fmaf(q.e5, q.e5, abs_2);
+  abs_2 = __builtin_fmaf(q.e4, q.e4, abs_2);
+  abs_2 = __builtin_fmaf(q.e3, q.e3, abs_2);
+  abs_2 = __builtin_fmaf(q.e2, q.e2, abs_2);
+  abs_2 = __builtin_fmaf(q.e1, q.e1, abs_2);
+  return __builtin_atan2f(__builtin_sqrtf(abs_2), q.e0);
+}
+
+[[nodiscard, gnu::pure, gnu::hot, gnu::always_inline]]
+static inline f64_t s64_arg(s64_t const q) {
+  f64_t abs_2 = q.e15 * q.e15;
+  abs_2 = __builtin_fma(q.e14, q.e14, abs_2);
+  abs_2 = __builtin_fma(q.e13, q.e13, abs_2);
+  abs_2 = __builtin_fma(q.e12, q.e12, abs_2);
+  abs_2 = __builtin_fma(q.e11, q.e11, abs_2);
+  abs_2 = __builtin_fma(q.e10, q.e10, abs_2);
+  abs_2 = __builtin_fma(q.e9, q.e9, abs_2);
+  abs_2 = __builtin_fma(q.e8, q.e8, abs_2);
+  abs_2 = __builtin_fma(q.e7, q.e7, abs_2);
+  abs_2 = __builtin_fma(q.e6, q.e6, abs_2);
+  abs_2 = __builtin_fma(q.e5, q.e5, abs_2);
+  abs_2 = __builtin_fma(q.e4, q.e4, abs_2);
+  abs_2 = __builtin_fma(q.e3, q.e3, abs_2);
+  abs_2 = __builtin_fma(q.e2, q.e2, abs_2);
+  abs_2 = __builtin_fma(q.e1, q.e1, abs_2);
+  return __builtin_atan2(__builtin_sqrt(abs_2), q.e0);
+}
+
+// INFO: -> conjugate
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline s32_t s32_conj(s32_t const q) {
+  return (s32_t){
+    .e0 = q.e0,
+    .e1 = -q.e1,
+    .e2 = -q.e2,
+    .e3 = -q.e3,
+    .e4 = -q.e4,
+    .e5 = -q.e5,
+    .e6 = -q.e6,
+    .e7 = -q.e7,
+    .e8 = -q.e8,
+    .e9 = -q.e9,
+    .e10 = -q.e10,
+    .e11 = -q.e11,
+    .e12 = -q.e12,
+    .e13 = -q.e13,
+    .e14 = -q.e14,
+    .e15 = -q.e15,
+  };
+}
+
+[[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
+static inline s64_t s64_conj(s64_t const q) {
+  return (s64_t){
+    .e0 = q.e0,
+    .e1 = -q.e1,
+    .e2 = -q.e2,
+    .e3 = -q.e3,
+    .e4 = -q.e4,
+    .e5 = -q.e5,
+    .e6 = -q.e6,
+    .e7 = -q.e7,
+    .e8 = -q.e8,
+    .e9 = -q.e9,
+    .e10 = -q.e10,
+    .e11 = -q.e11,
+    .e12 = -q.e12,
+    .e13 = -q.e13,
+    .e14 = -q.e14,
+    .e15 = -q.e15,
+  };
+}
+
+// INFO: -> multiplication with a sedenion
 
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline s32_t s32_mul(s32_t const q, s32_t const p) {
@@ -1999,7 +2168,7 @@ static inline s64_t s64_mul(s64_t const q, s64_t const p) {
   };
 }
 
-// INFO: ->
+// INFO: -> subtraction with a sedenion
 
 [[nodiscard, gnu::const, gnu::hot, gnu::always_inline]]
 static inline s32_t s32_sub(s32_t const q, s32_t const p) {
